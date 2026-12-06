@@ -4,12 +4,14 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 import json
-from math import exp, log1p
+from math import log1p
 from pathlib import Path
 import re
 import subprocess
 from string import Template
 import tempfile
+
+from woodcut import motion_fields
 
 WEEKS = 52
 DAY = timedelta(days=1)
@@ -36,11 +38,14 @@ def pages(endpoint, *, allow_empty_repo=False, **fields):
 
 
 def collect(owner, start, end):
-    commits, pulls = {}, {}
+    commits, pulls, languages = {}, {}, Counter()
     for repo in pages(f"users/{owner}/repos", type="owner"):
         if repo["visibility"] != "public":
             continue
         base = f"repos/{repo['full_name']}"
+        if not repo["fork"]:
+            raw = subprocess.check_output(["gh", "api", f"{base}/languages"], text=True)
+            languages.update(json.loads(raw))
         for item in pages(f"{base}/commits", allow_empty_repo=True,
                           sha=repo["default_branch"], author=owner,
                           since=f"{start}T00:00:00Z", until=f"{end}T23:59:59Z"):
@@ -51,7 +56,7 @@ def collect(owner, start, end):
                 break
             if item["user"]["login"].casefold() == owner.casefold():
                 pulls[item["id"]] = item["created_at"]
-    return [count_days(entries.values(), start, end) for entries in (commits, pulls)]
+    return count_days(commits.values(), start, end), count_days(pulls.values(), start, end), languages
 
 
 def count_days(timestamps, start, end):
@@ -64,16 +69,16 @@ def count_days(timestamps, start, end):
 
 
 def weekly_chart(start, counts):
-    baseline, step = 379, 924 / WEEKS
+    baseline, step = 603, 1023 / WEEKS
     peak = max(counts)
     marks = []
     for index, count in enumerate(counts):
-        x = 38 + step * index
+        x = 29 + step * index
         middle = x + step / 2
         first = start + index * 7 * DAY
         label = f"{first} ~ {first + 6 * DAY} · {count}건"
         if count:
-            height = 41 * log1p(count) / log1p(peak)
+            height = 34 * log1p(count) / log1p(peak)
             path = (f"M{x:.2f} {baseline} Q{x + step * .23:.2f} {baseline} {middle:.2f} {baseline-height:.2f} "
                     f"Q{x + step * .67:.2f} {baseline} {x+step:.2f} {baseline} Z")
             mark = f'<path d="{path}" fill="#ffd5a1"/>'
@@ -83,15 +88,48 @@ def weekly_chart(start, counts):
     return "\n".join(marks)
 
 
-def render(owner, end, commits, pulls):
+def language_legend(languages):
+    total = sum(languages.values())
+    if not total:
+        return '<text x="794" y="408" font-size="16">집계된 언어 없음</text>', "집계된 언어 없음"
+
+    ranked = sorted(languages.items(), key=lambda pair: (-pair[1], pair[0]))
+    entries = ranked[:4]
+    if len(ranked) > 4:
+        entries.append(("기타", sum(size for _, size in ranked[4:])))
+    inks = ["#233e5d", "#a84b37", "#457579", "#a17a3b", "#797865"]
+    tags, summary = [], []
+    left = 794.0
+    for index, (name, size) in enumerate(entries):
+        fraction = size / total
+        width = 258 * fraction
+        pct = f"{100 * fraction:.1f}%" if fraction >= .001 else "&lt;0.1%"
+        shown_name = escape(name)
+        color = inks[index]
+        y = 410 + 24 * index
+        fit = 'textLength="178" lengthAdjust="spacingAndGlyphs"' if len(name) > 19 else ""
+        tags.extend([
+            f'<rect x="{left:.3f}" y="378" width="{width:.3f}" height="7" fill="{color}"/>',
+            f'<circle cx="799" cy="{y-5}" r="4.5" fill="{color}"/>',
+            f'<text x="814" y="{y}" font-size="17" {fit}>{shown_name}</text>',
+            f'<text x="1052" y="{y}" font-size="16" class="mono" text-anchor="end">{pct}</text>',
+        ])
+        summary.append(f"{shown_name} {pct}")
+        left += width
+    return "\n".join(tags), ", ".join(summary)
+
+
+def render(owner, end, commits, pulls, languages):
     start = end - (7 * WEEKS - 1) * DAY
     days = commits + pulls
     weeks = [sum(days[start + (w * 7 + d) * DAY] for d in range(7)) for w in range(WEEKS)]
-    scale = .49 + .51 * (1 - exp(-weeks[-1] / 14))
+    legend, summary = language_legend(languages)
     template = Template((HERE / "ocean.svg.tmpl").read_text(encoding="utf-8"))
     return template.substitute(owner=escape(owner), end=end, start=start,
                                commits=f"{sum(commits.values()):,}", prs=f"{sum(pulls.values()):,}",
-                               recent=f"{weeks[-1]:,}", wave_scale=f"{scale:.4f}",
+                               recent=f"{weeks[-1]:,}", languages=legend, language_summary=summary,
+                               owner_fit='textLength="156" lengthAdjust="spacingAndGlyphs"' if len(owner) > 11 else "",
+                               **motion_fields(weeks[-1]),
                                week_chart=weekly_chart(start, weeks))
 
 
@@ -103,8 +141,8 @@ def main():
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", args.owner):
         parser.error("Expected a GitHub username.")
     end = datetime.now(timezone.utc).date()
-    commits, pulls = collect(args.owner, end - (7 * WEEKS - 1) * DAY, end)
-    svg = render(args.owner, end, commits, pulls)
+    commits, pulls, languages = collect(args.owner, end - (7 * WEEKS - 1) * DAY, end)
+    svg = render(args.owner, end, commits, pulls, languages)
     with tempfile.NamedTemporaryFile(mode="w", dir=args.output.parent, delete=False, encoding="utf-8") as temp:
         temp.write(svg)
     Path(temp.name).replace(args.output)
