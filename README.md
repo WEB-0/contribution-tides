@@ -1,15 +1,20 @@
-# 기여의 파도 · Contribution Tides
+# 기여의 파도
 
-내가 소유한 공개 GitHub 저장소의 활동을 목판화풍 바다로 그립니다. 최근 일주일 동안 커밋과 PR을 많이 작성할수록 가운데 파도가 높이 솟습니다.
+가쓰시카 호쿠사이의 파도에 GitHub 활동을 담았습니다. 먼 후지산과 왼쪽 낙관은 자리를 지키고, 앞바다가 먼저 부풀면 파도 끝에서 흰 물보라가 흩어집니다.
 
-![최근 52주 동안의 공개 커밋과 PR을 그린 파도](./tides.svg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="./tides.svg#still">
+  <img src="./tides.svg" alt="호쿠사이의 큰 파도가 움직이는 기여 카드. 오른쪽은 공개 저장소 언어 비중, 아래는 52주간의 활동입니다." width="1080">
+</picture>
 
-## 물결 읽기
+**원작**　가쓰시카 호쿠사이(葛飾北斎), 〈가나가와 해변의 높은 파도 아래〉(神奈川沖浪裏). 『후지산 36경』 중 한 점으로, 약 1830–32년에 제작한 다색 목판화입니다. 메트로폴리탄 미술관 소장 공개 판본 JP1847을 사용했습니다. 파도와 포말의 움직임은 이 프로젝트에서 제작한 각색입니다. [미술관 작품 해설과 원본](https://www.metmuseum.org/art/collection/search/45434)
 
-- 카드 왼쪽에는 최근 364일 동안 작성한 공개 커밋과 PR의 수를 표시합니다.
-- 큰 파도의 높이는 오늘을 포함한 최근 7일의 합계에 따라 달라집니다. 활동이 적은 날에도 기본 물결은 남습니다.
-- 아래의 점 하나는 활동이 없는 일주일입니다. 활동이 있는 주에는 물결이 생기며, 같은 카드에서 높은 물결일수록 활동이 많습니다. 주간 높이에는 로그 눈금을 씁니다.
-- 각 저장소의 기본 브랜치에서 내 GitHub 계정이 작성자로 연결된 커밋과 내가 연 PR을 읽습니다. 커밋이 기록된 시각과 PR 생성 시각을 UTC로 집계합니다. 같은 커밋 SHA는 한 번만 셉니다. GitHub 기여 캘린더는 이슈와 리뷰 등도 세므로 두 합계는 다를 수 있습니다.
+## 카드 읽기
+
+- **커밋과 PR**은 최근 364일 동안 내가 소유한 공개 저장소에서 작성한 기록입니다. 기본 브랜치에 있는 커밋 중 내 계정이 작성자인 것과 내가 연 PR을 세며, 같은 커밋 SHA는 한 번만 셉니다.
+- **큰 파도**는 최근 7일에 활동이 많을수록 크게 움직입니다. 한 주기는 9.6초이며 기기의 ‘동작 줄이기’ 설정을 켜면 원작을 고요하게 볼 수 있습니다.
+- **저장소 언어**는 포크를 제외한 내 공개 저장소에서 GitHub가 집계한 현재 언어별 코드 바이트 비중입니다. 상위 네 개를 표시하고 나머지는 ‘기타’로 묶습니다. 언어도 함께 보여주는 아이디어는 다음 프로젝트에서 참고했습니다. [GitHub Profile 3D Contrib](https://github.com/yoshi389111/github-profile-3d-contrib#step-4-add-image-to-readmemd)
+- **주간 물결**은 왼쪽부터 오른쪽으로 52주를 보여줍니다. 점은 활동이 없는 주이고, 활동이 많은 주에는 높은 물결이 생깁니다. 높이에는 로그 눈금을 씁니다. 날짜는 UTC 기준입니다.
 
 ## 내 프로필에 걸기
 
@@ -17,8 +22,13 @@
 2. **Update contribution tides → Run workflow**를 실행합니다. 저장소 소유자의 데이터로 `tides.svg`를 생성합니다.
 3. 프로필 저장소(`아이디/아이디`)의 README에 아래 줄을 넣습니다. `USERNAME`과 저장소 이름을 포크 경로에 맞게 바꿉니다.
 
-```markdown
-[![최근 52주간의 공개 활동을 그린 파도](https://raw.githubusercontent.com/USERNAME/contribution-tides/main/tides.svg)](https://github.com/USERNAME/contribution-tides)
+```html
+<a href="https://github.com/USERNAME/contribution-tides">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/USERNAME/contribution-tides/main/tides.svg#still">
+  <img src="https://raw.githubusercontent.com/USERNAME/contribution-tides/main/tides.svg" alt="호쿠사이의 큰 파도가 움직이는 기여 카드. 오른쪽은 공개 저장소 언어 비중, 아래는 52주간의 활동입니다." width="1080">
+</picture>
+</a>
 ```
 
 이후 매일 한국 시간 오전 8시 23분에 갱신하도록 예약되어 있습니다. 실행 시간은 GitHub Actions 대기열에 따라 달라집니다. 워크플로는 저장소 기본 토큰을 사용합니다.
