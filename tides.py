@@ -2,7 +2,6 @@
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
-from functools import lru_cache
 from html import escape
 import json
 from math import exp, log1p
@@ -17,49 +16,41 @@ DAY = timedelta(days=1)
 HERE = Path(__file__).resolve().parent
 
 
-def api(endpoint, **fields):
-    command = ["gh", "api", "--method", "GET", endpoint]
-    for key, value in fields.items():
-        command.extend(["-f", f"{key}={value}"])
-    return json.loads(subprocess.check_output(command, text=True))
-
-
-def search(endpoint, query, qualifier, start, end):
-    """Partition large windows before hitting GitHub Search's 1,000-result limit."""
-    fields = {"q": f"{query} {qualifier}:{start}..{end}", "per_page": 100}
-    page = api(endpoint, **fields)
-    if page["incomplete_results"]:
-        raise RuntimeError("GitHub returned incomplete results. Retry this run.")
-    if page["total_count"] > 1000:
-        if start == end:
-            raise RuntimeError(f"GitHub Search limit exceeded on {start}.")
-        middle = start + timedelta(days=(end - start).days // 2)
-        yield from search(endpoint, query, qualifier, start, middle)
-        yield from search(endpoint, query, qualifier, middle + DAY, end)
-        return
-    yield from page["items"]
-    for index in range(2, (page["total_count"] + 99) // 100 + 1):
-        more = api(endpoint, **fields, page=index)
-        if more["incomplete_results"]:
-            raise RuntimeError("GitHub returned incomplete results. Retry this run.")
-        yield from more["items"]
-
-
-@lru_cache(maxsize=None)
-def public_repo(name):
-    return api(f"repos/{name}")["visibility"] == "public"
+def pages(endpoint, *, allow_empty_repo=False, **fields):
+    page = 1
+    while True:
+        command = ["gh", "api", "--method", "GET", endpoint,
+                   "-f", "per_page=100", "-f", f"page={page}"]
+        for key, value in fields.items():
+            command.extend(["-f", f"{key}={value}"])
+        response = subprocess.run(command, capture_output=True, text=True)
+        if response.returncode:
+            if allow_empty_repo and "Git Repository is empty" in response.stderr:
+                return
+            raise RuntimeError(f"Could not read {endpoint}: {response.stderr.strip()}")
+        items = json.loads(response.stdout)
+        yield from items
+        if len(items) < 100:
+            return
+        page += 1
 
 
 def collect(owner, start, end):
-    query = f"author:{owner} is:public"
     commits, pulls = {}, {}
-    for item in search("search/commits", query, "author-date", start, end):
-        if not item["repository"]["private"]:
-            commits[item["sha"]] = item["commit"]["author"]["date"]
-    for item in search("search/issues", query + " is:pr", "created", start, end):
-        name = item["repository_url"].removeprefix("https://api.github.com/repos/")
-        if public_repo(name):
-            pulls[item["id"]] = item["created_at"]
+    for repo in pages(f"users/{owner}/repos", type="owner"):
+        if repo["visibility"] != "public":
+            continue
+        base = f"repos/{repo['full_name']}"
+        for item in pages(f"{base}/commits", allow_empty_repo=True,
+                          sha=repo["default_branch"], author=owner,
+                          since=f"{start}T00:00:00Z", until=f"{end}T23:59:59Z"):
+            if (item.get("author") or {}).get("login", "").casefold() == owner.casefold():
+                commits[item["sha"]] = item["commit"]["committer"]["date"]
+        for item in pages(f"{base}/pulls", state="all", sort="created", direction="desc"):
+            if item["created_at"][:10] < start.isoformat():
+                break
+            if item["user"]["login"].casefold() == owner.casefold():
+                pulls[item["id"]] = item["created_at"]
     return [count_days(entries.values(), start, end) for entries in (commits, pulls)]
 
 
