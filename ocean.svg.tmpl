@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 422" width="1000" height="422" role="img" aria-labelledby="title desc" lang="ko">
+<title id="title">${owner}의 기여의 파도</title>
+<desc id="desc">${start}부터 ${end}까지 공개 커밋 ${commits}개와 PR ${prs}개. 최근 7일의 활동 ${recent}건이 큰 파도의 높이를 결정합니다. 아래 물결은 왼쪽부터 52주간의 활동량입니다.</desc>
+<defs>
+  <clipPath id="frame"><rect width="1000" height="422" rx="18"/></clipPath>
+  <clipPath id="sea"><rect width="1000" height="291"/></clipPath>
+  <pattern id="paper" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M2 4h1.1m4 6h.7m3-9h.9" stroke="#937553" stroke-width=".75" opacity=".18"/></pattern>
+  <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 5 5-5" stroke="#ede6c9" stroke-width=".75" opacity=".36"/></pattern>
+  <pattern id="sun" width="4" height="7" patternUnits="userSpaceOnUse"><path d="M0 5h4" stroke="#f9e1bc" stroke-width="1.2" opacity=".66"/></pattern>
+  <path id="swell" d="M-8 264 C85 232 128 296 218 269 C325 238 362 201 410 141 C453 85 493 40 567 40 C610 39 644 59 653 88 C657 103 652 116 641 124 C645 104 636 98 625 101 C615 104 617 114 605 124 C606 111 596 110 586 118 C566 133 558 156 569 181 C589 227 663 238 738 224 C831 206 868 174 938 190 Q985 199 1010 189 V303 H-8Z"/>
+  <clipPath id="inside"><use href="#swell"/></clipPath>
+  <path id="finger" d="M0 0 C6 -11 21 -11 27 2 C30 8 29 14 26 17 C28 8 22 5 19 9 C17 13 18 17 15 19 C15 13 13 10 9 11 C5 12 3 15 1 17 C4 10 3 5 0 0Z"/>
+</defs>
+<g clip-path="url(#frame)">
+  <rect width="1000" height="422" fill="#f4eddc"/>
+  <g clip-path="url(#sea)">
+    <rect width="1000" height="291" fill="url(#paper)"/>
+    <circle cx="813" cy="102" r="57" fill="#d8654c"/>
+    <circle cx="813" cy="102" r="57" fill="url(#sun)"/>
+    <g fill="none" stroke="#b5ad92" stroke-linecap="round" stroke-width=".9">
+      <path d="M714 100h48m-34 4h29m96 3h79m-57 4h49m-16-48h38M318 168h52m-37 4h19"/>
+      <path d="M35 209h23m11 0h125m-90 4h59m440-44h88m-52 4h37M852 137h77m6 0h22"/>
+    </g>
+    <g fill="#928e7d"><path d="M682 169q18-4 38-18q9-7 16-6q6 2 11-2q13-10 23-9q21 1 42 14q38 17 64 21Z"/><path d="M871 173q38-14 56-10q15-4 32-2q15 2 41 12Z"/></g>
+    <path fill="#abc6bc" d="M0 225Q99 204 173 220T336 219Q482 206 599 197T785 171Q829 158 867 169T1000 168V293H0Z"/>
+    <g fill="none" stroke="#f4eddc" stroke-width="1.6" stroke-linecap="round"><path d="M716 187q35-7 59-13m-43 16q32-5 52-11m76-7q25 5 62 3m12-1h24M32 226q59-11 104-4"/></g>
+    <g transform="translate(0 284) scale(1 ${wave_scale}) translate(0 -284)">
+      <use href="#swell" fill="#23627b"/>
+      <g clip-path="url(#inside)">
+        <path fill="#548e9b" d="M103 284C349 264 388 113 487 60Q564 13 645 62L651 80Q564 24 492 87C405 159 412 258 182 290Z"/>
+        <path fill="#93b8b0" d="M176 288C384 235 377 134 500 64Q568 25 631 58Q561 33 505 77C410 144 407 244 231 287Z"/>
+        <path fill="#103e5b" d="M306 293C448 248 451 134 521 94C560 72 596 67 619 80C570 80 537 115 533 158C531 220 590 246 702 246Q846 241 917 204Q960 186 1010 204V312Z"/>
+        <path fill="#33768a" d="M398 295C481 258 492 219 511 193C504 247 572 272 677 268Q774 266 835 243Q741 296 615 298Z"/>
+        <g fill="none" stroke="#c0d2c1" stroke-linecap="round">
+          <path stroke-width="2.2" d="M146 285C346 263 398 126 478 77m-285 215C377 253 396 155 462 100m-224 192C383 253 406 159 484 96m-212 194C396 243 434 146 495 103"/>
+          <path stroke-width="1.45" d="M331 289C432 239 450 147 519 106m-159 186C447 247 452 169 504 127m-116 165C454 257 473 197 494 173m42-58q20-22 43-28m-5 91q22 53 96 56m-73-11q35 30 101 26m-102-26q24 23 55 31m87-20q58-6 116-30m-91 38q40-6 80-24m41-18q21-9 53-9"/>
+        </g>
+        <path fill="url(#hatch)" d="M353 291C432 253 449 192 474 153C448 227 432 260 402 292ZM555 181Q567 239 663 246Q576 250 548 213Z"/>
+        <path fill="#f8f2db" d="M327 220C397 175 422 88 501 54C552 32 615 35 645 75C665 103 646 128 638 131L631 112L625 122L617 111L605 128L594 121Q581 132 571 148Q578 120 593 107Q568 114 555 138Q560 111 583 97Q559 97 535 119Q546 98 561 87Q537 90 515 108Q521 94 532 85Q509 91 493 106Q500 91 513 81Q476 96 454 122Q460 105 471 92Q445 111 426 139Q435 120 444 108Q413 139 396 166Q370 200 327 220Z"/>
+        <g fill="none" stroke="#94b9b4" stroke-linecap="round"><path stroke-width="2" d="M468 94q38-37 70-43m-48 41q28-25 54-32m-26 22q33-21 60-20m-32 20q26-16 52-12m-27 19q22-11 40-6m-14 11q17-5 28 0"/><path stroke-width="1.2" d="M513 63q19-10 44-13m6 5q22-4 43 4m-25 4q28 1 43 13"/></g>
+      </g>
+      <g fill="#f8f2db" stroke="#28586a" stroke-width=".9" stroke-linejoin="round">
+        <use href="#finger" transform="translate(614 66) rotate(10) scale(1.13)"/>
+        <use href="#finger" transform="translate(636 80) rotate(16) scale(1.03)"/>
+        <use href="#finger" transform="translate(623 96) rotate(24) scale(.83)"/>
+        <use href="#finger" transform="translate(600 101) rotate(21) scale(.64)"/>
+      </g>
+      <g fill="#f8f2db" stroke="#557b83" stroke-width="1.1">
+        <path d="M662 79q-6-10-12-9q2-6 7-3q6 4 5 12Zm12 20q-5-3-6-9q6-2 6 9Zm-8 21q-2-6 2-10q3 6-2 10Zm-16 14q4-9 8-9q0 7-8 9Z"/>
+        <circle cx="646" cy="58" r="2.8"/><circle cx="671" cy="78" r="2.1"/><circle cx="680" cy="108" r="1.7"/><circle cx="655" cy="60" r="1.5"/><circle cx="638" cy="136" r="1.6"/>
+      </g>
+    </g>
+    <path fill="#194961" d="M-8 246C69 217 121 241 179 264S293 299 370 280Q415 271 445 254Q414 285 366 297H-8Z"/>
+    <path fill="#719eaa" d="M-8 245C70 218 117 237 173 260Q94 230 37 240Q65 239 82 246Q28 240-8 255Z"/>
+    <g fill="none" stroke="#94b6b6" stroke-width="1.5" stroke-linecap="round">
+      <path d="M-4 259q50-14 89-5m-65 10q62-15 133 10m-52-10q30 4 60 14m46 4q54 17 111 6m431-23q93-17 160-46q40-16 95-9m-149 36q61-29 105-30m-55 23q48-20 100-15m-52 14q24-5 49-5"/>
+    </g>
+    <g fill="#133d51" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
+      <text x="38" y="39" font-family="monospace" font-size="15" letter-spacing="2.2">@${owner} / GITHUB</text>
+      <text x="36" y="100" font-family="'AppleMyungjo','Noto Serif CJK KR','NanumMyeongjo',serif" font-size="53" font-weight="bold">기여의 파도</text>
+      <text x="39" y="137" font-size="20">공개 커밋 <tspan font-weight="bold">${commits}</tspan>건 · PR <tspan font-weight="bold">${prs}</tspan>건</text>
+    </g>
+  </g>
+  <rect y="291" width="1000" height="131" fill="#103748"/>
+  <g font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif" fill="#f8efda">
+    <text x="38" y="323" font-size="18" font-weight="bold">주간 물결</text>
+    <text x="961" y="323" font-size="17" text-anchor="end">최근 7일 <tspan fill="#ffd5a1" font-weight="bold">${recent}건</tspan></text>
+    <path d="M38 380H962" stroke="#61858b" stroke-width=".8"/>
+    ${week_chart}
+    <g fill="#bbd0ce" font-family="monospace" font-size="14">
+      <text x="38" y="405">${start}</text><text x="961" y="405" text-anchor="end">${end}</text>
+    </g>
+  </g>
+</g>
+</svg>
