@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 422" width="1000" height="422" role="img" aria-labelledby="title desc" lang="ko">
 <title id="title">WEB-0의 기여의 파도</title>
-<desc id="desc">2025-12-08부터 2026-12-06까지 공개 커밋 16개와 PR 6개. 최근 7일의 활동 20건이 큰 파도의 높이를 결정합니다. 아래 물결은 왼쪽부터 52주간의 활동량입니다.</desc>
+<desc id="desc">2025-12-08부터 2026-12-06까지 계정 소유 공개 저장소의 커밋 21개와 PR 9개. 최근 7일의 활동 28건이 큰 파도의 높이를 결정합니다. 아래 물결은 왼쪽부터 52주간의 활동량입니다.</desc>
 <defs>
   <clipPath id="frame"><rect width="1000" height="422" rx="18"/></clipPath>
   <clipPath id="sea"><rect width="1000" height="291"/></clipPath>
@@ -24,7 +24,7 @@
     <g fill="#928e7d"><path d="M682 169q18-4 38-18q9-7 16-6q6 2 11-2q13-10 23-9q21 1 42 14q38 17 64 21Z"/><path d="M871 173q38-14 56-10q15-4 32-2q15 2 41 12Z"/></g>
     <path fill="#abc6bc" d="M0 225Q99 204 173 220T336 219Q482 206 599 197T785 171Q829 158 867 169T1000 168V293H0Z"/>
     <g fill="none" stroke="#f4eddc" stroke-width="1.6" stroke-linecap="round"><path d="M716 187q35-7 59-13m-43 16q32-5 52-11m76-7q25 5 62 3m12-1h24M32 226q59-11 104-4"/></g>
-    <g transform="translate(0 284) scale(1 0.8778) translate(0 -284)">
+    <g transform="translate(0 284) scale(1 0.9310) translate(0 -284)">
       <use href="#swell" fill="#23627b"/>
       <g clip-path="url(#inside)">
         <path fill="#548e9b" d="M103 284C349 264 388 113 487 60Q564 13 645 62L651 80Q564 24 492 87C405 159 412 258 182 290Z"/>
@@ -56,17 +56,17 @@
       <path d="M-4 259q50-14 89-5m-65 10q62-15 133 10m-52-10q30 4 60 14m46 4q54 17 111 6m431-23q93-17 160-46q40-16 95-9m-149 36q61-29 105-30m-55 23q48-20 100-15m-52 14q24-5 49-5"/>
     </g>
     <g fill="#133d51" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
-      <text x="38" y="39" font-family="monospace" font-size="15" letter-spacing="2.2">@WEB-0 / GITHUB</text>
+      <text x="38" y="39" font-family="monospace" font-size="15" letter-spacing="2.2">@WEB-0 / PUBLIC REPOS</text>
       <text x="36" y="100" font-family="'AppleMyungjo','Noto Serif CJK KR','NanumMyeongjo',serif" font-size="53" font-weight="bold">기여의 파도</text>
-      <text x="39" y="137" font-size="20">공개 커밋 <tspan font-weight="bold">16</tspan>건 · PR <tspan font-weight="bold">6</tspan>건</text>
+      <text x="39" y="137" font-size="20">공개 커밋 <tspan font-weight="bold">21</tspan>건 · PR <tspan font-weight="bold">9</tspan>건</text>
     </g>
   </g>
   <rect y="291" width="1000" height="131" fill="#103748"/>
   <g font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif" fill="#f8efda">
     <text x="38" y="323" font-size="18" font-weight="bold">주간 물결</text>
-    <text x="961" y="323" font-size="17" text-anchor="end">최근 7일 <tspan fill="#ffd5a1" font-weight="bold">20건</tspan></text>
+    <text x="961" y="323" font-size="17" text-anchor="end">최근 7일 <tspan fill="#ffd5a1" font-weight="bold">28건</tspan></text>
     <path d="M38 380H962" stroke="#61858b" stroke-width=".8"/>
-    <g><title>2025-12-08 ~ 2025-12-14 · 2건</title><path d="M38.00 379 Q42.09 379 46.88 364.21 Q49.91 379 55.77 379 Z" fill="#ffd5a1"/></g>
+    <g><title>2025-12-08 ~ 2025-12-14 · 2건</title><path d="M38.00 379 Q42.09 379 46.88 365.62 Q49.91 379 55.77 379 Z" fill="#ffd5a1"/></g>
 <g><title>2025-12-15 ~ 2025-12-21 · 0건</title><circle cx="64.65" cy="379" r="1.7" fill="#86b5b9"/></g>
 <g><title>2025-12-22 ~ 2025-12-28 · 0건</title><circle cx="82.42" cy="379" r="1.7" fill="#86b5b9"/></g>
 <g><title>2025-12-29 ~ 2026-01-04 · 0건</title><circle cx="100.19" cy="379" r="1.7" fill="#86b5b9"/></g>
@@ -117,7 +117,7 @@
 <g><title>2026-11-09 ~ 2026-11-15 · 0건</title><circle cx="899.81" cy="379" r="1.7" fill="#86b5b9"/></g>
 <g><title>2026-11-16 ~ 2026-11-22 · 0건</title><circle cx="917.58" cy="379" r="1.7" fill="#86b5b9"/></g>
 <g><title>2026-11-23 ~ 2026-11-29 · 0건</title><circle cx="935.35" cy="379" r="1.7" fill="#86b5b9"/></g>
-<g><title>2026-11-30 ~ 2026-12-06 · 20건</title><path d="M944.23 379 Q948.32 379 953.12 338.00 Q956.14 379 962.00 379 Z" fill="#ffd5a1"/></g>
+<g><title>2026-11-30 ~ 2026-12-06 · 28건</title><path d="M944.23 379 Q948.32 379 953.12 338.00 Q956.14 379 962.00 379 Z" fill="#ffd5a1"/></g>
     <g fill="#bbd0ce" font-family="monospace" font-size="14">
       <text x="38" y="405">2025-12-08</text><text x="961" y="405" text-anchor="end">2026-12-06</text>
     </g>
