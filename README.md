@@ -35,8 +35,8 @@
 
 ## 로컬 실행
 
-Python 3.9 이상과 로그인한 GitHub CLI가 필요합니다. 저장소 루트에서 실행합니다.
+Python 3.9 이상과 로그인한 GitHub CLI가 필요합니다. 저장소 루트에서 아래 명령을 실행하면 GitHub CLI에 로그인한 계정의 공개 활동으로 `tides.svg`를 생성합니다.
 
 ```sh
-python3 tides.py WEB-0 --output tides.svg
+python3 tides.py "$(gh api user --jq .login)" --output tides.svg
 ```
