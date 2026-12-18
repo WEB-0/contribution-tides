@@ -16,6 +16,22 @@
 - **저장소 언어**는 포크를 제외한 내 공개 저장소에서 GitHub가 집계한 현재 언어별 코드 바이트 비중입니다. 상위 네 개를 표시하고 나머지는 ‘기타’로 묶습니다. 언어도 함께 보여주는 아이디어는 다음 프로젝트에서 참고했습니다. [GitHub Profile 3D Contrib](https://github.com/yoshi389111/github-profile-3d-contrib#step-4-add-image-to-readmemd)
 - **주간 물결**은 왼쪽부터 오른쪽으로 52주를 보여줍니다. 점은 활동이 없는 주이고, 활동이 많은 주에는 높은 물결이 생깁니다. 높이에는 로그 눈금을 씁니다. 날짜는 UTC 기준입니다.
 
+### 다른 프로젝트에 보낸 PR도 카드에 표시되나요?
+
+카드는 최근 364일 동안 **내 공개 저장소에 내가 연 PR**을 생성일 기준으로 셉니다. 아직 검토 중인 PR도 포함됩니다. 반면 내 포크에서 원본 프로젝트로 보낸 PR은 원본 저장소에 기록되므로 병합돼도 카드에 표시되지 않습니다.
+
+Pull Shark 배지와 비교할 때는 로그인한 GitHub CLI로 **내가 작성한 공개 PR 중 지금까지 병합된 PR**을 따로 확인할 수 있습니다.
+
+```sh
+# 모든 공개 저장소에서 병합된 내 PR 수
+gh api -X GET search/issues -f q='is:pr is:merged is:public author:@me' -f per_page=1 --jq '.total_count'
+
+# 그중 다른 계정이나 조직의 저장소에 병합된 PR 링크 (최근 생성순 최대 10개)
+gh api -X GET search/issues -f q='is:pr is:merged is:public author:@me -user:@me' -f sort=created -f order=desc -f per_page=10 --jq '.items[].html_url'
+```
+
+이 검색은 공개 활동만 보여 줍니다. GitHub는 [배지의 세부 지급 기준](https://docs.github.com/en/account-and-profile/reference/profile-reference#earning-achievements)을 공개하지 않습니다.
+
 ## 내 프로필에 걸기
 
 1. 이 저장소를 개인 계정으로 포크하고 Actions 탭에서 워크플로를 활성화합니다.
