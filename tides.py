@@ -37,6 +37,12 @@ def pages(endpoint, *, allow_empty_repo=False, **fields):
         page += 1
 
 
+def by_owner(user, owner):
+    # GitHub can return an unattributed commit or a PR without a user.
+    login = (user or {}).get("login")
+    return bool(login) and login.casefold() == owner.casefold()
+
+
 def collect(owner, start, end):
     commits, pulls, languages = {}, {}, Counter()
     for repo in pages(f"users/{owner}/repos", type="owner"):
@@ -49,12 +55,12 @@ def collect(owner, start, end):
         for item in pages(f"{base}/commits", allow_empty_repo=True,
                           sha=repo["default_branch"], author=owner,
                           since=f"{start}T00:00:00Z", until=f"{end}T23:59:59Z"):
-            if (item.get("author") or {}).get("login", "").casefold() == owner.casefold():
+            if by_owner(item.get("author"), owner):
                 commits[item["sha"]] = item["commit"]["committer"]["date"]
         for item in pages(f"{base}/pulls", state="all", sort="created", direction="desc"):
             if item["created_at"][:10] < start.isoformat():
                 break
-            if item["user"]["login"].casefold() == owner.casefold():
+            if by_owner(item.get("user"), owner):
                 pulls[item["id"]] = item["created_at"]
     return count_days(commits.values(), start, end), count_days(pulls.values(), start, end), languages
 
