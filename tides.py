@@ -1,8 +1,10 @@
 """Draw a profile card from a rolling 52 weeks of public GitHub activity."""
 import argparse
+import csv
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html import escape
+from io import StringIO
 import json
 from math import log1p
 from pathlib import Path
@@ -125,10 +127,27 @@ def language_legend(languages):
     return "\n".join(tags), ", ".join(summary)
 
 
+def weekly_totals(start, commits, pulls):
+    """Return the same seven-day buckets for the chart and the CSV."""
+    for index in range(WEEKS):
+        first = start + index * 7 * DAY
+        days = [first + offset * DAY for offset in range(7)]
+        changes = sum(commits.get(day, 0) for day in days)
+        requests = sum(pulls.get(day, 0) for day in days)
+        yield first, days[-1], changes, requests, changes + requests
+
+
+def weekly_csv(start, commits, pulls):
+    stream = StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["start_utc", "end_utc", "commits", "pull_requests", "total"])
+    writer.writerows(weekly_totals(start, commits, pulls))
+    return stream.getvalue()
+
+
 def render(owner, end, commits, pulls, languages):
     start = end - (7 * WEEKS - 1) * DAY
-    days = commits + pulls
-    weeks = [sum(days[start + (w * 7 + d) * DAY] for d in range(7)) for w in range(WEEKS)]
+    weeks = [total for *_, total in weekly_totals(start, commits, pulls)]
     legend, summary = language_legend(languages)
     template = Template((HERE / "ocean.svg.tmpl").read_text(encoding="utf-8"))
     return template.substitute(owner=escape(owner), end=end, start=start,
@@ -139,11 +158,11 @@ def render(owner, end, commits, pulls, languages):
                                week_chart=weekly_chart(start, weeks))
 
 
-def save_card(target, svg):
-    """Replace a complete SVG on the same filesystem without making it owner-only."""
+def save_output(target, text):
+    """Replace a completed file on the same filesystem without making it owner-only."""
     with tempfile.TemporaryDirectory(dir=target.parent) as staging:
-        pending = Path(staging) / "card.svg"
-        pending.write_text(svg, encoding="utf-8")
+        pending = Path(staging) / "output"
+        pending.write_text(text, encoding="utf-8")
         if target.is_file() and not target.is_symlink():
             pending.chmod(target.stat().st_mode & 0o777)
         pending.replace(target)
@@ -153,13 +172,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", help="GitHub username")
     parser.add_argument("--output", type=Path, default=HERE / "tides.svg")
+    parser.add_argument("--weekly-csv", type=Path, metavar="PATH",
+                        help="also write 52 weekly commit and PR totals as CSV")
     args = parser.parse_args()
+    if args.weekly_csv and args.weekly_csv.resolve() == args.output.resolve():
+        parser.error("Choose different paths for the SVG and weekly CSV.")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", args.owner):
         parser.error("Expected a GitHub username.")
     end = datetime.now(timezone.utc).date()
-    commits, pulls, languages = collect(args.owner, end - (7 * WEEKS - 1) * DAY, end)
+    start = end - (7 * WEEKS - 1) * DAY
+    commits, pulls, languages = collect(args.owner, start, end)
     svg = render(args.owner, end, commits, pulls, languages)
-    save_card(args.output, svg)
+    save_output(args.output, svg)
+    if args.weekly_csv:
+        save_output(args.weekly_csv, weekly_csv(start, commits, pulls))
 
 
 if __name__ == "__main__":

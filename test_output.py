@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from tides import save_card
+from tides import save_output
 
 
 class OutputTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class OutputTests(unittest.TestCase):
             target = Path(folder) / "profile.svg"
             target.write_text("previous", encoding="utf-8")
             target.chmod(0o640)
-            save_card(target, "<svg>파도</svg>")
+            save_output(target, "<svg>파도</svg>")
             self.assertEqual(target.stat().st_mode & 0o777, 0o640)
             self.assertEqual(target.read_bytes(), "<svg>파도</svg>".encode())
 
@@ -24,6 +24,6 @@ class OutputTests(unittest.TestCase):
             target.write_bytes(b"previous")
             with patch.object(Path, "replace", side_effect=OSError("busy")):
                 with self.assertRaisesRegex(OSError, "busy"):
-                    save_card(target, "new")
+                    save_output(target, "new")
             self.assertEqual(target.read_bytes(), b"previous")
             self.assertEqual(list(target.parent.iterdir()), [target])
