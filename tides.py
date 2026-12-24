@@ -139,6 +139,16 @@ def render(owner, end, commits, pulls, languages):
                                week_chart=weekly_chart(start, weeks))
 
 
+def save_card(target, svg):
+    """Replace a complete SVG on the same filesystem without making it owner-only."""
+    with tempfile.TemporaryDirectory(dir=target.parent) as staging:
+        pending = Path(staging) / "card.svg"
+        pending.write_text(svg, encoding="utf-8")
+        if target.is_file() and not target.is_symlink():
+            pending.chmod(target.stat().st_mode & 0o777)
+        pending.replace(target)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", help="GitHub username")
@@ -149,9 +159,7 @@ def main():
     end = datetime.now(timezone.utc).date()
     commits, pulls, languages = collect(args.owner, end - (7 * WEEKS - 1) * DAY, end)
     svg = render(args.owner, end, commits, pulls, languages)
-    with tempfile.NamedTemporaryFile(mode="w", dir=args.output.parent, delete=False, encoding="utf-8") as temp:
-        temp.write(svg)
-    Path(temp.name).replace(args.output)
+    save_card(args.output, svg)
 
 
 if __name__ == "__main__":
