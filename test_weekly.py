@@ -1,0 +1,48 @@
+from collections import Counter
+import csv
+from datetime import date, datetime, timedelta, timezone
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree
+
+import tides
+
+
+class WeeklyExportTests(unittest.TestCase):
+    def test_boundary_days_and_empty_weeks(self):
+        start = date(2024, 2, 23)
+        end = start + timedelta(days=363)
+        commits = Counter({date(2024, 2, 29): 2, end: 5})
+        pulls = Counter({start: 1, date(2024, 3, 1): 3, end: 2})
+        rows = list(csv.reader(StringIO(tides.weekly_csv(start, commits, pulls))))
+        self.assertEqual(len(rows), 53)
+        self.assertEqual(rows[1], ["2024-02-23", "2024-02-29", "2", "1", "3"])
+        self.assertEqual(rows[2], ["2024-03-01", "2024-03-07", "0", "3", "3"])
+        self.assertEqual(rows[3][2:], ["0", "0", "0"])
+        self.assertEqual(rows[-1][1:], [str(end), "5", "2", "7"])
+
+    def test_csv_and_svg_share_one_snapshot(self):
+        with TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "out.svg"
+            table = Path(tmp) / "weeks.csv"
+            args = ["tides", "Octo", "--weekly-csv", str(table), "--output", str(svg)]
+            with patch("sys.argv", args), patch("tides.datetime") as clock, \
+                 patch("tides.collect") as collect:
+                clock.now.return_value = datetime(2025, 1, 1, tzinfo=timezone.utc)
+                collect.return_value = Counter({date(2024, 12, 30): 5}), Counter({date(2025, 1, 1): 2}), {}
+                tides.main()
+                collect.assert_called_once()
+            self.assertEqual(table.read_text().splitlines()[-1], "2024-12-26,2025-01-01,5,2,7")
+            labels = [e.text for e in ElementTree.parse(svg).iter("{http://www.w3.org/2000/svg}title")]
+            self.assertIn("2024-12-26 ~ 2025-01-01 · 7건", labels)
+
+    def test_reject_same_paths_before_collecting(self):
+        args = ["tides", "Octo", "--output", "./card.svg", "--weekly-csv", "card.svg"]
+        with patch("sys.argv", args), patch("tides.collect") as collect, patch("sys.stderr", StringIO()):
+            with self.assertRaises(SystemExit) as err:
+                tides.main()
+            self.assertEqual(err.exception.code, 2)
+            collect.assert_not_called()

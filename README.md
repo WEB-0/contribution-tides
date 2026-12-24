@@ -56,3 +56,13 @@ Python 3.9 이상과 로그인한 GitHub CLI가 필요합니다. 저장소 루�
 ```sh
 python3 tides.py "$(gh api user --jq .login)" --output tides.svg
 ```
+
+### 주간 집계를 표로 보기
+
+카드 아래의 물결 52개를 스프레드시트에서 확인하려면 CSV 경로를 함께 지정합니다.
+
+```sh
+python3 tides.py "$(gh api user --jq .login)" --output tides.svg --weekly-csv weeks.csv
+```
+
+오래된 주부터 한 행씩 시작일과 종료일(UTC), 커밋 수, 연 PR 수, 두 값의 합계를 기록합니다. 각 행은 7일이고 마지막 행은 실행일을 포함합니다. 활동이 없는 주도 0으로 남습니다. CSV에는 저장소 이름이나 개별 커밋·PR 정보가 들어가지 않습니다.
