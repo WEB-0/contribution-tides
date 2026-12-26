@@ -76,3 +76,13 @@ python3 tides.py "$(gh api user --jq .login)" --through 2026-12-20 --output sund
 ```
 
 종료일은 카드의 날짜, 최근 7일 활동과 CSV에 함께 적용됩니다. 저장소 목록, 기본 브랜치와 언어 비중은 실행 시점의 GitHub 데이터를 사용하므로 과거 프로필 전체를 복원하지는 않습니다.
+
+### 일부 저장소 빼기
+
+자동 생성물이나 미러를 제외할 때는 소유자 없이 저장소 이름만 지정합니다.
+
+```sh
+python3 tides.py "$(gh api user --jq .login)" --exclude-repo mirror --exclude-repo .github
+```
+
+대소문자를 구분하지 않고 이름이 정확히 일치하는 저장소의 커밋, PR, 언어 데이터를 건너뜁니다. CSV에도 같은 기준을 적용합니다. 다른 저장소에도 있는 커밋은 그 저장소에서 집계될 수 있습니다.

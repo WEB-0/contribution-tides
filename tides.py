@@ -45,10 +45,11 @@ def by_owner(user, owner):
     return bool(login) and login.casefold() == owner.casefold()
 
 
-def collect(owner, start, end):
+def collect(owner, start, end, *, exclude=()):
+    skipped = {f"{owner}/{name}".casefold() for name in exclude}
     commits, pulls, languages = {}, {}, Counter()
     for repo in pages(f"users/{owner}/repos", type="owner"):
-        if repo["visibility"] != "public":
+        if repo["visibility"] != "public" or repo["full_name"].casefold() in skipped:
             continue
         base = f"repos/{repo['full_name']}"
         if not repo["fork"]:
@@ -176,7 +177,12 @@ def main():
                         help="also write 52 weekly commit and PR totals as CSV")
     parser.add_argument("--through", metavar="YYYY-MM-DD",
                         help="end the 52 weeks on this UTC date (default: today)")
+    parser.add_argument("--exclude-repo", dest="exclude", action="append", default=[], metavar="NAME",
+                        help="omit this owned repository from every metric (repeatable, no owner prefix)")
     args = parser.parse_args()
+    for name in args.exclude:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in {".", ".."}:
+            parser.error("Use the repository name without the owner for --exclude-repo.")
     if args.weekly_csv and args.weekly_csv.resolve() == args.output.resolve():
         parser.error("Choose different paths for the SVG and weekly CSV.")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", args.owner):
@@ -191,7 +197,7 @@ def main():
         if end.isoformat() != args.through or end > today or end < date.min + (7 * WEEKS - 1) * DAY:
             parser.error("Choose a YYYY-MM-DD through today with room for 52 weeks.")
     start = end - (7 * WEEKS - 1) * DAY
-    commits, pulls, languages = collect(args.owner, start, end)
+    commits, pulls, languages = collect(args.owner, start, end, exclude=args.exclude)
     svg = render(args.owner, end, commits, pulls, languages)
     save_output(args.output, svg)
     if args.weekly_csv:

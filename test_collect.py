@@ -27,3 +27,16 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(by_commit, {day: 1})
         self.assertEqual(by_pr, {day: 1})
         self.assertEqual(languages, {"Python": 80})
+
+    def test_skip_matching_repositories_before_fetching_any_of_their_metrics(self):
+        day = date(2026, 1, 3)
+        repos = [dict(visibility="public", full_name=f"Octo/{name}", fork=False,
+                      default_branch="main") for name in ("Build", "build-tools", "docs")]
+        with patch("tides.pages", side_effect=[repos, [], []]) as pages, \
+             patch("tides.subprocess.check_output", return_value='{"Go": 20}') as languages:
+            result = tides.collect("octo", day, day, exclude=["BUILD", "Docs"])
+        self.assertEqual(result, ({}, {}, {"Go": 20}))
+        self.assertEqual([call.args[0] for call in pages.call_args_list],
+                         ["users/octo/repos", "repos/Octo/build-tools/commits",
+                          "repos/Octo/build-tools/pulls"])
+        languages.assert_called_once_with(["gh", "api", "repos/Octo/build-tools/languages"], text=True)
