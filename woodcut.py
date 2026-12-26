@@ -81,8 +81,7 @@ def spray():
 
 def motion_fields(recent):
     strength = .61 + .39 * (1 - exp(-recent / 14))
-    return dict(print_image=data_uri("image/jpeg", ART.read_bytes()),
-                swell_map=displacement(SWELL), curl_map=displacement(CURL),
+    return dict(swell_map=displacement(SWELL), curl_map=displacement(CURL),
                 swell_peak=f"{80 * strength:.2f}", swell_low=f"{-49 * strength:.2f}",
                 curl_peak=f"{72 * strength:.2f}", curl_low=f"{-63 * strength:.2f}",
                 spray=spray())

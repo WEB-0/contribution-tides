@@ -86,3 +86,11 @@ python3 tides.py "$(gh api user --jq .login)" --exclude-repo mirror --exclude-re
 ```
 
 대소문자를 구분하지 않고 이름이 정확히 일치하는 저장소의 커밋, PR, 언어 데이터를 건너뜁니다. CSV에도 같은 기준을 적용합니다. 다른 저장소에도 있는 커밋은 그 저장소에서 집계될 수 있습니다.
+
+### 인쇄와 문서용 정지 카드
+
+```sh
+python3 tides.py "$(gh api user --jq .login)" --still --output paper.svg
+```
+
+원작 이미지와 집계는 그대로 두고 물결 필터, 변위 이미지, 포말 애니메이션 생성을 생략합니다. SVG 애니메이션을 지원하지 않는 문서 편집기에도 쓸 수 있습니다. 옵션을 생략하면 기존처럼 기기의 동작 줄이기 설정을 따릅니다.

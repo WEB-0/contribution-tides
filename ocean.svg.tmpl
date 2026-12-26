@@ -1,20 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 645" width="1080" height="645" role="img" aria-labelledby="title desc" lang="ko">
   <title id="title">${owner}의 기여의 파도 · 가쓰시카 호쿠사이의 가나가와 해변의 높은 파도 아래</title>
-  <desc id="desc">『후지산 36경』 중 약 1830–32년, 메트로폴리탄 미술관 JP1847. 원작에 움직임을 더했습니다. ${start}부터 ${end}까지 공개 커밋 ${commits}건, PR ${prs}건. 최근 7일 ${recent}건. 저장소 언어 비중: ${language_summary}.</desc>
+  <desc id="desc">『후지산 36경』 중 약 1830–32년, 메트로폴리탄 미술관 JP1847.${motion_note} ${start}부터 ${end}까지 공개 커밋 ${commits}건, PR ${prs}건. 최근 7일 ${recent}건. 저장소 언어 비중: ${language_summary}.</desc>
   <defs>
     <image id="print" width="600" height="403" preserveAspectRatio="none" xlink:href="${print_image}"/>
     <clipPath id="trim"><rect width="600" height="403"/></clipPath>
-    <filter id="rolling-water" x="0" y="0" width="600" height="403" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feImage x="0" y="0" width="600" height="403" preserveAspectRatio="none" xlink:href="${swell_map}" result="swell"/>
-      <feDisplacementMap in="SourceGraphic" in2="swell" xChannelSelector="R" yChannelSelector="G" scale="0" result="lifted">
-        <animate attributeName="scale" dur="9.6s" values="0;${swell_peak};0;${swell_low};0" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .52 .65 1;.35 0 .67 .48;.33 .52 .65 1;.35 0 .67 .48" repeatCount="indefinite"/>
-      </feDisplacementMap>
-      <feImage x="0" y="0" width="600" height="403" preserveAspectRatio="none" xlink:href="${curl_map}" result="curl"/>
-      <feDisplacementMap in="lifted" in2="curl" xChannelSelector="R" yChannelSelector="G" scale="${curl_low}">
-        <animate attributeName="scale" dur="9.6s" values="${curl_low};0;${curl_peak};0;${curl_low}" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".35 0 .67 .48;.33 .52 .65 1;.35 0 .67 .48;.33 .52 .65 1" repeatCount="indefinite"/>
-      </feDisplacementMap>
-    </filter>
-    <style>
+${wave_filter}    <style>
       .moving { display: none }
       @media (prefers-reduced-motion: no-preference) { .moving { display: inline } }
       #still:target ~ .moving { display: none }
@@ -27,8 +17,7 @@
   <g transform="translate(14 14) scale(1.25)" clip-path="url(#trim)">
     <g id="still"/>
     <use xlink:href="#print"/>
-    <g class="moving" filter="url(#rolling-water)"><use xlink:href="#print"/>${spray}</g>
-  </g>
+${wave_layer}  </g>
   <rect x="14" y="14" width="750" height="503.75" fill="none" stroke="#91816b" stroke-opacity=".52"/>
   <g class="sans" fill="#213442">
     <path d="M794 38h22" fill="none" stroke="#a14833" stroke-width="3"/>

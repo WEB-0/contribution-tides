@@ -13,7 +13,7 @@ import subprocess
 from string import Template
 import tempfile
 
-from woodcut import motion_fields
+from woodcut import ART, data_uri, motion_fields
 
 WEEKS = 52
 DAY = timedelta(days=1)
@@ -146,16 +146,24 @@ def weekly_csv(start, commits, pulls):
     return stream.getvalue()
 
 
-def render(owner, end, commits, pulls, languages):
+def render(owner, end, commits, pulls, languages, *, still=False):
     start = end - (7 * WEEKS - 1) * DAY
     weeks = [total for *_, total in weekly_totals(start, commits, pulls)]
     legend, summary = language_legend(languages)
     template = Template((HERE / "ocean.svg.tmpl").read_text(encoding="utf-8"))
+    wave_filter = wave_layer = motion_note = ""
+    if not still:
+        fields = motion_fields(weeks[-1])
+        wave_filter = Template((HERE / "waves.svg.tmpl").read_text(encoding="utf-8")).substitute(fields)
+        wave_layer = ('    <g class="moving" filter="url(#rolling-water)"><use xlink:href="#print"/>'
+                      + fields["spray"] + "</g>\n")
+        motion_note = " 원작에 움직임을 더했습니다."
     return template.substitute(owner=escape(owner), end=end, start=start,
                                commits=f"{sum(commits.values()):,}", prs=f"{sum(pulls.values()):,}",
                                recent=f"{weeks[-1]:,}", languages=legend, language_summary=summary,
                                owner_fit='textLength="156" lengthAdjust="spacingAndGlyphs"' if len(owner) > 11 else "",
-                               **motion_fields(weeks[-1]),
+                               print_image=data_uri("image/jpeg", ART.read_bytes()), motion_note=motion_note,
+                               wave_filter=wave_filter, wave_layer=wave_layer,
                                week_chart=weekly_chart(start, weeks))
 
 
@@ -179,6 +187,7 @@ def main():
                         help="end the 52 weeks on this UTC date (default: today)")
     parser.add_argument("--exclude-repo", dest="exclude", action="append", default=[], metavar="NAME",
                         help="omit this owned repository from every metric (repeatable, no owner prefix)")
+    parser.add_argument("--still", action="store_true", help="omit motion layers and animation filters")
     args = parser.parse_args()
     for name in args.exclude:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in {".", ".."}:
@@ -198,7 +207,7 @@ def main():
             parser.error("Choose a YYYY-MM-DD through today with room for 52 weeks.")
     start = end - (7 * WEEKS - 1) * DAY
     commits, pulls, languages = collect(args.owner, start, end, exclude=args.exclude)
-    svg = render(args.owner, end, commits, pulls, languages)
+    svg = render(args.owner, end, commits, pulls, languages, still=args.still)
     save_output(args.output, svg)
     if args.weekly_csv:
         save_output(args.weekly_csv, weekly_csv(start, commits, pulls))
