@@ -28,6 +28,20 @@ class ActivityTests(unittest.TestCase):
         self.assertEqual(by_pr, {day: 1})
         self.assertEqual(languages, {"Python": 80})
 
+    def test_overlapping_pages_do_not_inflate_language_shares(self):
+        day = date(2026, 1, 2)
+        repo = dict(id=7, visibility="public", full_name="octo/first",
+                    fork=False, default_branch="main")
+        repos = [repo, dict(repo, full_name="octo/renamed"),
+                 dict(repo, id=8, full_name="octo/other")]
+        with patch("tides.pages", side_effect=[iter(repos), [], [], [], []]) as pages, \
+             patch("tides.subprocess.check_output", side_effect=['{"Go": 50}', '{"Rust": 50}']) as sizes:
+            self.assertEqual(tides.collect("octo", day, day)[2], {"Go": 50, "Rust": 50})
+        self.assertEqual(sizes.call_count, 2)
+        self.assertEqual([call.args[0] for call in pages.call_args_list],
+                         ["users/octo/repos", "repos/octo/first/commits", "repos/octo/first/pulls",
+                          "repos/octo/other/commits", "repos/octo/other/pulls"])
+
     def test_skip_matching_repositories_before_fetching_any_of_their_metrics(self):
         day = date(2026, 1, 3)
         repos = [dict(visibility="public", full_name=f"Octo/{name}", fork=False,

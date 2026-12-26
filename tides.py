@@ -48,9 +48,16 @@ def by_owner(user, owner):
 def collect(owner, start, end, *, exclude=()):
     skipped = {f"{owner}/{name}".casefold() for name in exclude}
     commits, pulls, languages = {}, {}, Counter()
+    seen = set()
     for repo in pages(f"users/{owner}/repos", type="owner"):
         if repo["visibility"] != "public" or repo["full_name"].casefold() in skipped:
             continue
+        # A repository can cross a page boundary while we read the list.
+        # A rename changes full_name but keeps the repository ID.
+        key = repo.get("id", repo["full_name"].casefold())
+        if key in seen:
+            continue
+        seen.add(key)
         base = f"repos/{repo['full_name']}"
         if not repo["fork"]:
             raw = subprocess.check_output(["gh", "api", f"{base}/languages"], text=True)
