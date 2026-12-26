@@ -9,6 +9,7 @@ import json
 from math import log1p
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from string import Template
 import tempfile
@@ -184,6 +185,24 @@ def save_output(target, text):
         pending.replace(target)
 
 
+def save_report(svg_path, svg, csv_path, table):
+    """Restore the previous card if the companion CSV cannot be published."""
+    with tempfile.TemporaryDirectory(dir=svg_path.parent) as staging:
+        backup = Path(staging) / "previous"
+        existed = svg_path.is_symlink() or svg_path.is_file()
+        if existed:
+            shutil.copy2(svg_path, backup, follow_symlinks=False)
+        save_output(svg_path, svg)
+        try:
+            save_output(csv_path, table)
+        except OSError:
+            if existed:
+                backup.replace(svg_path)
+            else:
+                svg_path.unlink()
+            raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", help="GitHub username")
@@ -215,9 +234,10 @@ def main():
     start = end - (7 * WEEKS - 1) * DAY
     commits, pulls, languages = collect(args.owner, start, end, exclude=args.exclude)
     svg = render(args.owner, end, commits, pulls, languages, still=args.still)
-    save_output(args.output, svg)
     if args.weekly_csv:
-        save_output(args.weekly_csv, weekly_csv(start, commits, pulls))
+        save_report(args.output, svg, args.weekly_csv, weekly_csv(start, commits, pulls))
+    else:
+        save_output(args.output, svg)
 
 
 if __name__ == "__main__":
