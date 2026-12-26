@@ -46,3 +46,24 @@ class WeeklyExportTests(unittest.TestCase):
                 tides.main()
             self.assertEqual(err.exception.code, 2)
             collect.assert_not_called()
+
+    def test_past_cutoff_includes_leap_day_in_both_outputs(self):
+        with TemporaryDirectory() as tmp:
+            svg, table = Path(tmp) / "past.svg", Path(tmp) / "past.csv"
+            args = ["tides", "Octo", "--through", "2024-02-29", "--output", str(svg),
+                    "--weekly-csv", str(table)]
+            with patch("sys.argv", args), patch("tides.collect") as collect:
+                collect.return_value = {date(2024, 2, 29): 4}, {}, {}
+                tides.main()
+            collect.assert_called_once_with("Octo", date(2023, 3, 3), date(2024, 2, 29))
+            self.assertEqual(table.read_text().splitlines()[-1], "2024-02-23,2024-02-29,4,0,4")
+            self.assertIn("2024-02-23 ~ 2024-02-29 · 4건", svg.read_text())
+
+    def test_invalid_cutoffs_never_collect(self):
+        for day in ["2025-02-29", "20240302", "0001-01-01", "9999-12-31"]:
+            with self.subTest(day=day), patch("sys.argv", ["tides", "Octo", "--through", day]), \
+                 patch("tides.collect") as collect, patch("sys.stderr", StringIO()):
+                with self.assertRaises(SystemExit) as err:
+                    tides.main()
+                self.assertEqual(err.exception.code, 2)
+                collect.assert_not_called()

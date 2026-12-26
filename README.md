@@ -65,4 +65,14 @@ python3 tides.py "$(gh api user --jq .login)" --output tides.svg
 python3 tides.py "$(gh api user --jq .login)" --output tides.svg --weekly-csv weeks.csv
 ```
 
-오래된 주부터 한 행씩 시작일과 종료일(UTC), 커밋 수, 연 PR 수, 두 값의 합계를 기록합니다. 각 행은 7일이고 마지막 행은 실행일을 포함합니다. 활동이 없는 주도 0으로 남습니다. CSV에는 저장소 이름이나 개별 커밋·PR 정보가 들어가지 않습니다.
+오래된 주부터 한 행씩 시작일과 종료일(UTC), 커밋 수, 연 PR 수, 두 값의 합계를 기록합니다. 각 행은 7일이고 마지막 행은 기본적으로 실행일을 포함합니다. 활동이 없는 주도 0으로 남습니다. CSV에는 저장소 이름이나 개별 커밋·PR 정보가 들어가지 않습니다.
+
+### 지난 주말로 집계 마감하기
+
+진행 중인 주를 빼고 비교하려면 마지막 날(UTC)을 직접 지정합니다. 예를 들어 아래 명령은 2026년 12월 20일 일요일까지 52주를 월요일부터 일요일 단위로 묶습니다.
+
+```sh
+python3 tides.py "$(gh api user --jq .login)" --through 2026-12-20 --output sunday.svg --weekly-csv sunday.csv
+```
+
+종료일은 카드의 날짜, 최근 7일 활동과 CSV에 함께 적용됩니다. 저장소 목록, 기본 브랜치와 언어 비중은 실행 시점의 GitHub 데이터를 사용하므로 과거 프로필 전체를 복원하지는 않습니다.

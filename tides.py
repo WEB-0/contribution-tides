@@ -174,12 +174,22 @@ def main():
     parser.add_argument("--output", type=Path, default=HERE / "tides.svg")
     parser.add_argument("--weekly-csv", type=Path, metavar="PATH",
                         help="also write 52 weekly commit and PR totals as CSV")
+    parser.add_argument("--through", metavar="YYYY-MM-DD",
+                        help="end the 52 weeks on this UTC date (default: today)")
     args = parser.parse_args()
     if args.weekly_csv and args.weekly_csv.resolve() == args.output.resolve():
         parser.error("Choose different paths for the SVG and weekly CSV.")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", args.owner):
         parser.error("Expected a GitHub username.")
-    end = datetime.now(timezone.utc).date()
+    today = datetime.now(timezone.utc).date()
+    end = today
+    if args.through is not None:
+        try:
+            end = date.fromisoformat(args.through)
+        except ValueError:
+            parser.error("Use YYYY-MM-DD for --through.")
+        if end.isoformat() != args.through or end > today or end < date.min + (7 * WEEKS - 1) * DAY:
+            parser.error("Choose a YYYY-MM-DD through today with room for 52 weeks.")
     start = end - (7 * WEEKS - 1) * DAY
     commits, pulls, languages = collect(args.owner, start, end)
     svg = render(args.owner, end, commits, pulls, languages)
