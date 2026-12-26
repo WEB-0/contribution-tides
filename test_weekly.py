@@ -55,7 +55,7 @@ class WeeklyExportTests(unittest.TestCase):
             with patch("sys.argv", args), patch("tides.collect") as collect:
                 collect.return_value = {date(2024, 2, 29): 4}, {}, {}
                 tides.main()
-            collect.assert_called_once_with("Octo", date(2023, 3, 3), date(2024, 2, 29))
+            collect.assert_called_once_with("Octo", date(2023, 3, 3), date(2024, 2, 29), exclude=[])
             self.assertEqual(table.read_text().splitlines()[-1], "2024-02-23,2024-02-29,4,0,4")
             self.assertIn("2024-02-23 ~ 2024-02-29 · 4건", svg.read_text())
 
@@ -67,3 +67,14 @@ class WeeklyExportTests(unittest.TestCase):
                     tides.main()
                 self.assertEqual(err.exception.code, 2)
                 collect.assert_not_called()
+
+    def test_exclusions_accept_repeated_names_but_not_repository_paths(self):
+        args = ["tides", "Octo", "--exclude-repo", "mirror", "--exclude-repo", ".github"]
+        with patch("sys.argv", args), patch("tides.collect", return_value=({}, {}, {})) as collect, \
+             patch("tides.save_output"), patch("sys.stderr", StringIO()):
+            tides.main()
+            self.assertEqual(collect.call_args.kwargs["exclude"], ["mirror", ".github"])
+            args.extend(["--exclude-repo", "octo/elsewhere"])
+            with self.assertRaises(SystemExit):
+                tides.main()
+            collect.assert_called_once()
