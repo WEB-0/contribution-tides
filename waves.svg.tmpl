@@ -1,0 +1,10 @@
+    <filter id="rolling-water" x="0" y="0" width="600" height="403" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage x="0" y="0" width="600" height="403" preserveAspectRatio="none" xlink:href="${swell_map}" result="swell"/>
+      <feDisplacementMap in="SourceGraphic" in2="swell" xChannelSelector="R" yChannelSelector="G" scale="0" result="lifted">
+        <animate attributeName="scale" dur="9.6s" values="0;${swell_peak};0;${swell_low};0" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".33 .52 .65 1;.35 0 .67 .48;.33 .52 .65 1;.35 0 .67 .48" repeatCount="indefinite"/>
+      </feDisplacementMap>
+      <feImage x="0" y="0" width="600" height="403" preserveAspectRatio="none" xlink:href="${curl_map}" result="curl"/>
+      <feDisplacementMap in="lifted" in2="curl" xChannelSelector="R" yChannelSelector="G" scale="${curl_low}">
+        <animate attributeName="scale" dur="9.6s" values="${curl_low};0;${curl_peak};0;${curl_low}" keyTimes="0;.25;.5;.75;1" calcMode="spline" keySplines=".35 0 .67 .48;.33 .52 .65 1;.35 0 .67 .48;.33 .52 .65 1" repeatCount="indefinite"/>
+      </feDisplacementMap>
+    </filter>

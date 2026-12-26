@@ -78,3 +78,20 @@ class WeeklyExportTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 tides.main()
             collect.assert_called_once()
+
+    def test_static_card_omits_animation_without_changing_chart(self):
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "still.svg"
+            with patch("sys.argv", ["tides", "Octo", "--still", "--output", str(output)]), \
+                 patch("tides.collect", return_value=({}, {}, {"Python": 12})), \
+                 patch("tides.motion_fields") as motion:
+                tides.main()
+                motion.assert_not_called()
+            svg = output.read_text()
+            root = ElementTree.fromstring(svg)
+            self.assertNotIn("<animate", svg)
+            self.assertNotIn("rolling-water", svg)
+            self.assertNotIn("움직임을 더했습니다", svg)
+            self.assertIn("data:image/jpeg;base64,", svg)
+            self.assertIn("Python 100.0%", svg)
+            self.assertEqual(len(root.findall(".//{*}g/{*}title")), 52)
