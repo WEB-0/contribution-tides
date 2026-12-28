@@ -46,13 +46,17 @@ def by_owner(user, owner):
     return bool(login) and login.casefold() == owner.casefold()
 
 
-def collect(owner, start, end, *, exclude=()):
+def collect(owner, start, end, *, exclude=(), only=()):
+    selected = {f"{owner}/{name}".casefold() for name in only}
+    missing = selected.copy()
     skipped = {f"{owner}/{name}".casefold() for name in exclude}
     commits, pulls, languages = {}, {}, Counter()
     seen = set()
     for repo in pages(f"users/{owner}/repos", type="owner"):
-        if repo["visibility"] != "public" or repo["full_name"].casefold() in skipped:
+        full_name = repo["full_name"].casefold()
+        if repo["visibility"] != "public" or full_name in skipped or (selected and full_name not in selected):
             continue
+        missing.discard(full_name)
         # A repository can cross a page boundary while we read the list.
         # A rename changes full_name but keeps the repository ID.
         key = repo.get("id", repo["full_name"].casefold())
@@ -73,6 +77,8 @@ def collect(owner, start, end, *, exclude=()):
                 break
             if by_owner(item.get("user"), owner):
                 pulls[item["id"]] = item["created_at"]
+    if missing:
+        raise ValueError("No public owned repository found for " + ", ".join(sorted(missing)))
     return count_days(commits.values(), start, end), count_days(pulls.values(), start, end), languages
 
 
@@ -226,13 +232,16 @@ def main():
                        help="also write 364 daily commit and PR totals as CSV")
     parser.add_argument("--through", metavar="YYYY-MM-DD",
                         help="end the 52 weeks on this UTC date (default: today)")
-    parser.add_argument("--exclude-repo", dest="exclude", action="append", default=[], metavar="NAME",
-                        help="omit this owned repository from every metric (repeatable, no owner prefix)")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--exclude-repo", dest="exclude", action="append", default=[], metavar="NAME",
+                       help="omit this owned repository from every metric (repeatable, no owner prefix)")
+    scope.add_argument("--only-repo", dest="only", action="append", default=[], metavar="NAME",
+                       help="include only the specified public repositories (repeatable, no owner prefix)")
     parser.add_argument("--still", action="store_true", help="omit motion layers and animation filters")
     args = parser.parse_args()
-    for name in args.exclude:
+    for name in args.exclude or args.only:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in {".", ".."}:
-            parser.error("Use the repository name without the owner for --exclude-repo.")
+            parser.error("Use the repository name without the owner for --exclude-repo or --only-repo.")
     csv_path = args.weekly_csv or args.daily_csv
     if csv_path and csv_path.resolve() == args.output.resolve():
         parser.error("Choose different paths for the SVG and CSV.")
@@ -248,7 +257,11 @@ def main():
         if end.isoformat() != args.through or end > today or end < date.min + (7 * WEEKS - 1) * DAY:
             parser.error("Choose a YYYY-MM-DD through today with room for 52 weeks.")
     start = end - (7 * WEEKS - 1) * DAY
-    commits, pulls, languages = collect(args.owner, start, end, exclude=args.exclude)
+    scope_args = {"only": args.only} if args.only else {"exclude": args.exclude}
+    try:
+        commits, pulls, languages = collect(args.owner, start, end, **scope_args)
+    except ValueError as error:
+        parser.error(str(error))
     svg = render(args.owner, end, commits, pulls, languages, still=args.still)
     if csv_path:
         export = daily_csv if args.daily_csv else weekly_csv
