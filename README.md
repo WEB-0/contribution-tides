@@ -57,6 +57,16 @@ Python 3.9 이상과 로그인한 GitHub CLI가 필요합니다. 저장소 루�
 python3 tides.py "$(gh api user --jq .login)" --output tides.svg
 ```
 
+### 프로젝트별 카드 만들기
+
+수업이나 프로젝트에 속한 공개 저장소만 집계하려면 `--only-repo`에 저장소 이름을 하나씩 적습니다. 아래 예시는 내 계정의 `cards`와 `art`만 합쳐 별도 카드로 저장합니다.
+
+```sh
+python3 tides.py "$(gh api user --jq .login)" --only-repo cards --only-repo art --output project.svg
+```
+
+선택 범위는 커밋, PR, 언어 비율과 CSV에 모두 적용됩니다. 포크는 언어 비율에서 계속 제외됩니다. 이름은 대소문자를 구분하지 않으며, 한 곳이라도 내 공개 저장소 목록에서 찾을 수 없으면 기존 출력을 유지하고 중단합니다. `--exclude-repo`와 동시에 사용할 수 없습니다.
+
 ### 주간 집계를 표로 보기
 
 카드 아래의 물결 52개를 스프레드시트에서 확인하려면 CSV 경로를 함께 지정합니다.

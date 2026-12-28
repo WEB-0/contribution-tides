@@ -54,3 +54,32 @@ class ActivityTests(unittest.TestCase):
                          ["users/octo/repos", "repos/Octo/build-tools/commits",
                           "repos/Octo/build-tools/pulls"])
         languages.assert_called_once_with(["gh", "api", "repos/Octo/build-tools/languages"], text=True)
+
+    def test_only_selected_projects_feed_the_card(self):
+        day = date(2026, 2, 1)
+        repos = [dict(visibility="public", full_name=f"Octo/{name}", fork=False,
+                      default_branch="main") for name in ("cards", "art", "cards-old")]
+        stamp = "2026-02-01T00:00:00Z"
+        owner = {"login": "Octo"}
+        changes = [{"sha": "abc", "author": owner, "commit": {"committer": {"date": stamp}}}]
+        prs = [{"id": 22, "created_at": stamp, "user": owner}]
+        with patch("tides.pages", side_effect=[repos, changes, [], [], prs]) as pages, \
+             patch("tides.subprocess.check_output", side_effect=['{"Go": 1}', '{"Rust": 2}']):
+            actual = tides.collect("octo", day, day, only=["CARDS", "cards", "art"])
+        self.assertEqual(actual, ({day: 1}, {day: 1}, {"Go": 1, "Rust": 2}))
+        self.assertEqual(pages.call_count, 5)
+
+    def test_missing_project_cannot_overwrite_a_working_card(self):
+        with patch("sys.argv", ["tides", "octo", "--only-repo", "missing"]), \
+             patch("tides.pages", return_value=[]), patch("sys.stderr"), \
+             patch("tides.save_output") as save, self.assertRaises(SystemExit) as err:
+            tides.main()
+        self.assertEqual(err.exception.code, 2)
+        save.assert_not_called()
+
+    def test_project_scope_is_unambiguous(self):
+        for options in (["--only-repo", "a/b"], ["--only-repo", "a", "--exclude-repo", "b"]):
+            with patch("sys.argv", ["tides", "octo", *options]), patch("sys.stderr"), \
+                 patch("tides.collect") as collect, self.assertRaises(SystemExit):
+                tides.main()
+            collect.assert_not_called()
