@@ -154,6 +154,18 @@ def weekly_csv(start, commits, pulls):
     return stream.getvalue()
 
 
+def daily_csv(start, commits, pulls):
+    """Include quiet days so dates remain aligned across different reports."""
+    stream = StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["date_utc", "commits", "pull_requests", "total"])
+    for offset in range(WEEKS * 7):
+        day = start + offset * DAY
+        changes, requests = commits.get(day, 0), pulls.get(day, 0)
+        writer.writerow([day, changes, requests, changes + requests])
+    return stream.getvalue()
+
+
 def render(owner, end, commits, pulls, languages, *, still=False):
     start = end - (7 * WEEKS - 1) * DAY
     weeks = [total for *_, total in weekly_totals(start, commits, pulls)]
@@ -207,8 +219,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("owner", help="GitHub username")
     parser.add_argument("--output", type=Path, default=HERE / "tides.svg")
-    parser.add_argument("--weekly-csv", type=Path, metavar="PATH",
-                        help="also write 52 weekly commit and PR totals as CSV")
+    table = parser.add_mutually_exclusive_group()
+    table.add_argument("--weekly-csv", type=Path, metavar="PATH",
+                       help="also write 52 weekly commit and PR totals as CSV")
+    table.add_argument("--daily-csv", type=Path, metavar="PATH",
+                       help="also write 364 daily commit and PR totals as CSV")
     parser.add_argument("--through", metavar="YYYY-MM-DD",
                         help="end the 52 weeks on this UTC date (default: today)")
     parser.add_argument("--exclude-repo", dest="exclude", action="append", default=[], metavar="NAME",
@@ -218,8 +233,9 @@ def main():
     for name in args.exclude:
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in {".", ".."}:
             parser.error("Use the repository name without the owner for --exclude-repo.")
-    if args.weekly_csv and args.weekly_csv.resolve() == args.output.resolve():
-        parser.error("Choose different paths for the SVG and weekly CSV.")
+    csv_path = args.weekly_csv or args.daily_csv
+    if csv_path and csv_path.resolve() == args.output.resolve():
+        parser.error("Choose different paths for the SVG and CSV.")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}", args.owner):
         parser.error("Expected a GitHub username.")
     today = datetime.now(timezone.utc).date()
@@ -234,8 +250,9 @@ def main():
     start = end - (7 * WEEKS - 1) * DAY
     commits, pulls, languages = collect(args.owner, start, end, exclude=args.exclude)
     svg = render(args.owner, end, commits, pulls, languages, still=args.still)
-    if args.weekly_csv:
-        save_report(args.output, svg, args.weekly_csv, weekly_csv(start, commits, pulls))
+    if csv_path:
+        export = daily_csv if args.daily_csv else weekly_csv
+        save_report(args.output, svg, csv_path, export(start, commits, pulls))
     else:
         save_output(args.output, svg)
 
