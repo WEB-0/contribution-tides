@@ -24,6 +24,36 @@ class WeeklyExportTests(unittest.TestCase):
         self.assertEqual(rows[3][2:], ["0", "0", "0"])
         self.assertEqual(rows[-1][1:], [str(end), "5", "2", "7"])
 
+    def test_daily_export_matches_all_weekly_totals_including_leap_day(self):
+        with TemporaryDirectory() as tmp:
+            card, table = Path(tmp) / "card.svg", Path(tmp) / "days.csv"
+            args = ["tides", "Octo", "--through", "2024-03-01", "--daily-csv", str(table),
+                    "--output", str(card)]
+            commits = {date(2023, 3, 4): 1, date(2024, 2, 29): 4}
+            pulls = {date(2024, 2, 29): 1, date(2024, 3, 1): 2}
+            with patch("sys.argv", args), patch("tides.collect", return_value=(commits, pulls, {})) as fetch:
+                tides.main()
+            fetch.assert_called_once()
+            rows = list(csv.reader(StringIO(table.read_text())))
+            self.assertEqual(rows.pop(0), ["date_utc", "commits", "pull_requests", "total"])
+            self.assertEqual(len(rows), 364)
+            self.assertEqual(rows[0], ["2023-03-04", "1", "0", "1"])
+            self.assertEqual(rows[1][1:], ["0", "0", "0"])
+            self.assertEqual(rows[-2], ["2024-02-29", "4", "1", "5"])
+            self.assertEqual(rows[-1], ["2024-03-01", "0", "2", "2"])
+            buckets = tides.weekly_totals(date(2023, 3, 4), commits, pulls)
+            for i, (_, _, *totals) in enumerate(buckets):
+                week = rows[i * 7:i * 7 + 7]
+                self.assertEqual([sum(int(row[k]) for row in week) for k in (1, 2, 3)], totals)
+
+    def test_reject_conflicting_daily_files_before_collection(self):
+        for flag in ["--weekly-csv", "--output"]:
+            with patch("sys.argv", ["tides", "Octo", "--daily-csv", "days.csv", flag, "./days.csv"]), \
+                 patch("sys.stderr", StringIO()), patch("tides.collect") as collect:
+                with self.assertRaises(SystemExit):
+                    tides.main()
+                collect.assert_not_called()
+
     def test_csv_and_svg_share_one_snapshot(self):
         with TemporaryDirectory() as tmp:
             svg = Path(tmp) / "out.svg"
